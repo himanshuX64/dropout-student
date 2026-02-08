@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <!-- Header -->
+    <div class="text-center mb-6 sm:mb-8">
+        <div class="inline-block floating mb-4">
+            <div
+                class="w-16 h-16 sm:w-20 sm:h-20 mx-auto bg-gradient-to-br from-indigo-500 to-purple-600 rounded-full flex items-center justify-center text-white text-3xl sm:text-4xl shadow-xl">
+                📝
+            </div>
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-bold text-gray-900 mb-3 sm:mb-4 px-4">Student Risk Assessment</h1>
+        <p class="text-gray-600 mb-2 text-sm sm:text-base px-4">
+            Please provide the following information to help us understand your current academic standing.
+        </p>
+        <p class="text-xs sm:text-sm text-gray-500 px-4">
+            🔒 All data is kept confidential and used solely for support purposes.
+        </p>
+    </div>
+
+    <!-- Form Card -->
+    <div class="card-hover bg-white rounded-2xl shadow-xl p-6 sm:p-8 border-2 border-indigo-100">
+        <form action="/student-form" method="POST" class="space-y-6" id="studentForm">
+
+            <!-- Name Field -->
+            <div>
+                <label for="name" class="block text-sm font-semibold text-gray-700 mb-2">
+                    Full Name <span class="text-gray-400 font-normal">(Optional)</span>
+                </label>
+                <input type="text" name="name" id="name" placeholder="John Doe"
+                    class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition text-base">
+            </div>
+
+            <!-- Age and GPA Row -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                <div>
+                    <label for="age" class="block text-sm font-semibold text-gray-700 mb-2">
+                        Age <span class="text-red-500">*</span>
+                    </label>
+                    <input type="number" name="age" id="age" required min="5" max="100"
+                        class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition text-base"
+                        placeholder="18">
+                </div>
+                <div>
+                    <label for="gpa" class="block text-sm font-semibold text-gray-700 mb-2">
+                        Current GPA (4.0 - 10.0) <span class="text-red-500">*</span>
+                    </label>
+                    <input type="number" name="gpa" id="gpa" required min="4.0" max="10.0" step="0.01"
+                        class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition text-base"
+                        placeholder="7.5">
+                </div>
+            </div>
+
+            <!-- Attendance and Study Hours Row -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                <div>
+                    <label for="attendance" class="block text-sm font-semibold text-gray-700 mb-2">
+                        Attendance Rate (%) <span class="text-red-500">*</span>
+                    </label>
+                    <div class="relative">
+                        <input type="number" name="attendance" id="attendance" required min="0" max="100"
+                            class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition text-base"
+                            placeholder="85" oninput="updateAttendanceBar(this.value)">
+                        <div class="mt-2 h-2 bg-gray-200 rounded-full overflow-hidden">
+                            <div id="attendanceBar"
+                                class="h-full bg-gradient-to-r from-green-500 to-green-600 transition-all duration-300"
+                                style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <label for="study_hours" class="block text-sm font-semibold text-gray-700 mb-2">
+                        Weekly Study Hours <span class="text-red-500">*</span>
+                    </label>
+                    <input type="number" name="study_hours" id="study_hours" required min="0"
+                        class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition text-base"
+                        placeholder="10">
+                </div>
+            </div>
+
+            <!-- Parent Education -->
+            <div>
+                <label for="parents_education" class="block text-sm font-semibold text-gray-700 mb-2">
+                    Highest Parent Education <span class="text-red-500">*</span>
+                </label>
+                <select name="parents_education" id="parents_education" required
+                    class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition text-base">
+                    <option value="">Select education level</option>
+                    <option value="0">None / Primary School</option>
+                    <option value="1">High School</option>
+                    <option value="2">Bachelor's Degree</option>
+                    <option value="3">Master's / PhD</option>
+                </select>
+                <p class="text-xs text-gray-500 mt-2">Socio-economic factor used for holistic analysis.</p>
+            </div>
+
+            <!-- Info Box -->
+            <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border-2 border-blue-200 rounded-xl p-4">
+                <div class="flex items-start">
+                    <span class="text-2xl mr-3">ℹ️</span>
+                    <div class="text-sm text-gray-700">
+                        <p class="font-semibold mb-1">What happens next?</p>
+                        <p>Our AI will analyze your data and provide a personalized risk assessment with specific
+                            recommendations to help you succeed.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="pt-4">
+                <button type="submit"
+                    class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold py-4 px-6 rounded-xl hover:shadow-2xl transition transform hover:-translate-y-1 text-base sm:text-lg">
+                    🎯 Analyze My Risk
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Privacy Note -->
+    <div class="mt-6 text-center text-xs sm:text-sm text-gray-500 px-4">
+        <p>Your submission is anonymous unless you choose to provide your name.</p>
+    </div>
+</div>
+
+<script>
+    function updateAttendanceBar(value) {
+        const bar = document.getElementById('attendanceBar');
+        const percentage = Math.min(Math.max(value, 0), 100);
+        bar.style.width = percentage + '%';
+
+        // Change color based on value
+        if (percentage >= 80) {
+            bar.className = 'h-full bg-gradient-to-r from-green-500 to-green-600 transition-all duration-300 progress-bar';
+        } else if (percentage >= 60) {
+            bar.className = 'h-full bg-gradient-to-r from-yellow-400 to-yellow-500 transition-all duration-300 progress-bar';
+        } else {
+            bar.className = 'h-full bg-gradient-to-r from-red-500 to-red-600 transition-all duration-300 progress-bar';
+        }
+    }
+
+    // Form validation feedback
+    document.getElementById('studentForm').addEventListener('submit', function (e) {
+        const submitBtn = this.querySelector('button[type="submit"]');
+        submitBtn.innerHTML = '⏳ Analyzing...';
+        submitBtn.disabled = true;
+    });
+</script>
+{% endblock %}

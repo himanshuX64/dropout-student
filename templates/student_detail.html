@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-8">
+    <!-- Header with Back Button -->
+    <div class="flex items-center justify-between">
+        <a href="/dashboard" class="text-indigo-600 hover:text-indigo-900 font-medium flex items-center">
+            <span class="mr-2">←</span> Back to Dashboard
+        </a>
+        <span class="text-sm text-gray-500">Student ID: #{{ student.id }}</span>
+    </div>
+
+    <!-- Student Overview Card -->
+    <div class="bg-white p-8 rounded-xl shadow-md border border-gray-100">
+        <div class="flex justify-between items-start mb-6">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900">
+                    {{ student.name if student.name else "Anonymous Student #" ~ student.id }}
+                </h1>
+                <p class="text-gray-600 mt-1">Age: {{ student.age }}</p>
+            </div>
+            <div class="text-right">
+                <div class="mb-2">
+                    <span class="px-3 py-1 text-sm font-semibold rounded-full 
+                        {% if student.risk_level == 'High' %} bg-red-100 text-red-800 
+                        {% elif student.risk_level == 'Medium' %} bg-yellow-100 text-yellow-800 
+                        {% else %} bg-green-100 text-green-800 {% endif %}">
+                        {{ student.risk_level }} Risk
+                    </span>
+                </div>
+                <p class="text-2xl font-bold text-indigo-600">{{ (student.risk_score * 100)|round(1) }}%</p>
+                <p class="text-xs text-gray-500">Dropout Probability</p>
+            </div>
+        </div>
+
+        <!-- Academic Information Grid -->
+        <div class="grid md:grid-cols-2 gap-6">
+            <div class="bg-gray-50 p-4 rounded-lg">
+                <h3 class="text-sm font-medium text-gray-500 uppercase tracking-wider mb-3">Academic Performance</h3>
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-700">GPA</span>
+                        <span class="font-bold text-lg 
+                            {% if student.gpa >= 7 %} text-green-600
+                            {% elif student.gpa >= 5 %} text-yellow-600
+                            {% else %} text-red-600 {% endif %}">
+                            {{ student.gpa }}/10.0
+                        </span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-700">Attendance Rate</span>
+                        <span class="font-bold text-lg 
+                            {% if student.attendance >= 80 %} text-green-600
+                            {% elif student.attendance >= 60 %} text-yellow-600
+                            {% else %} text-red-600 {% endif %}">
+                            {{ student.attendance }}%
+                        </span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-700">Weekly Study Hours</span>
+                        <span class="font-bold text-lg text-indigo-600">{{ student.study_hours }} hrs</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-gray-50 p-4 rounded-lg">
+                <h3 class="text-sm font-medium text-gray-500 uppercase tracking-wider mb-3">Socio-Economic Context</h3>
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-700">Parental Education</span>
+                        <span class="font-bold text-lg text-gray-900">
+                            {% if student.parents_education == 0 %} None/Primary
+                            {% elif student.parents_education == 1 %} High School
+                            {% elif student.parents_education == 2 %} Bachelor's
+                            {% else %} Master's/PhD {% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Risk Factors Analysis -->
+    <div class="bg-white p-8 rounded-xl shadow-md border border-gray-100">
+        <h2 class="text-2xl font-bold text-gray-900 mb-6">Risk Factor Analysis</h2>
+        <div class="space-y-4">
+            <!-- GPA Factor -->
+            <div>
+                <div class="flex justify-between mb-2">
+                    <span class="text-sm font-medium text-gray-700">Academic Performance (GPA)</span>
+                    <span class="text-sm text-gray-500">
+                        {% if student.gpa < 5 %} High Risk Factor {% elif student.gpa < 7 %} Moderate Risk Factor {%
+                            else %} Low Risk Factor {% endif %} </span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-3">
+                    <div class="h-3 rounded-full {% if student.gpa < 5 %} bg-red-500 {% elif student.gpa < 7 %} bg-yellow-500 {% else %} bg-green-500 {% endif %}"
+                        style="width: {{ (student.gpa / 10.0 * 100)|round }}%"></div>
+                </div>
+            </div>
+
+            <!-- Attendance Factor -->
+            <div>
+                <div class="flex justify-between mb-2">
+                    <span class="text-sm font-medium text-gray-700">Attendance</span>
+                    <span class="text-sm text-gray-500">
+                        {% if student.attendance < 60 %} High Risk Factor {% elif student.attendance < 80 %} Moderate
+                            Risk Factor {% else %} Low Risk Factor {% endif %} </span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-3">
+                    <div class="h-3 rounded-full {% if student.attendance < 60 %} bg-red-500 {% elif student.attendance < 80 %} bg-yellow-500 {% else %} bg-green-500 {% endif %}"
+                        style="width: {{ student.attendance }}%"></div>
+                </div>
+            </div>
+
+            <!-- Study Hours Factor -->
+            <div>
+                <div class="flex justify-between mb-2">
+                    <span class="text-sm font-medium text-gray-700">Study Engagement</span>
+                    <span class="text-sm text-gray-500">{{ student.study_hours }} hours/week</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-3">
+                    <div class="h-3 rounded-full bg-indigo-500"
+                        style="width: {{ (student.study_hours / 20.0 * 100)|round if student.study_hours <= 20 else 100 }}%">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recommendations -->
+    <div class="bg-indigo-50 border border-indigo-200 p-6 rounded-xl">
+        <h2 class="text-xl font-bold text-indigo-900 mb-4">💡 Recommended Interventions</h2>
+        <ul class="space-y-2 text-indigo-800">
+            {% if student.gpa < 5 %} <li>• <strong>Academic Support:</strong> Assign a peer tutor or academic mentor
+                </li>
+                {% endif %}
+                {% if student.attendance < 70 %} <li>• <strong>Attendance Monitoring:</strong> Schedule weekly check-ins
+                    to identify attendance barriers</li>
+                    {% endif %}
+                    {% if student.study_hours < 5 %} <li>• <strong>Study Skills Workshop:</strong> Enroll in time
+                        management and study techniques program</li>
+                        {% endif %}
+                        {% if student.parents_education < 2 %} <li>• <strong>Family Engagement:</strong> Provide
+                            resources and workshops for family academic support</li>
+                            {% endif %}
+                            {% if student.risk_level == 'High' %}
+                            <li>• <strong>Priority Counseling:</strong> Schedule immediate one-on-one counseling session
+                            </li>
+                            {% endif %}
+        </ul>
+    </div>
+</div>
+{% endblock %}

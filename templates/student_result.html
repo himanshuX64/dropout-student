@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <!-- Success Animation Container -->
+    <div class="text-center mb-8">
+        <div class="inline-block floating">
+            <div
+                class="w-24 h-24 mx-auto mb-4 bg-gradient-to-br from-green-400 to-blue-500 rounded-full flex items-center justify-center text-white text-5xl shadow-2xl">
+                ✓
+            </div>
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-bold text-gray-900 mb-2">Analysis Complete!</h1>
+        <p class="text-gray-600 text-sm sm:text-base">Your risk assessment has been processed</p>
+    </div>
+
+    <!-- Risk Score Card -->
+    <div class="card-hover bg-white rounded-2xl shadow-xl p-6 sm:p-8 mb-6 border-2 
+        {% if student.risk_level == 'High' %} border-red-300
+        {% elif student.risk_level == 'Medium' %} border-yellow-300
+        {% else %} border-green-300 {% endif %}">
+
+        <div class="text-center mb-8">
+            <h2 class="text-xl sm:text-2xl font-bold text-gray-700 mb-4">Your Dropout Risk Level</h2>
+
+            <!-- Risk Level Badge -->
+            <div class="inline-block px-6 py-3 rounded-full text-2xl sm:text-3xl font-bold mb-4
+                {% if student.risk_level == 'High' %} bg-gradient-to-r from-red-500 to-red-600 text-white
+                {% elif student.risk_level == 'Medium' %} bg-gradient-to-r from-yellow-400 to-yellow-500 text-gray-900
+                {% else %} bg-gradient-to-r from-green-500 to-green-600 text-white {% endif %}">
+                {{ student.risk_level }} Risk
+            </div>
+
+            <!-- Risk Score Gauge -->
+            <div class="max-w-md mx-auto mt-6">
+                <div class="flex justify-between text-sm text-gray-500 mb-2">
+                    <span>0%</span>
+                    <span class="font-bold text-lg text-gray-900">{{ (student.risk_score * 100)|round(1) }}%</span>
+                    <span>100%</span>
+                </div>
+                <div class="w-full h-6 bg-gray-200 rounded-full overflow-hidden">
+                    <div class="progress-bar h-full rounded-full transition-all duration-1000 ease-out
+                        {% if student.risk_level == 'High' %} bg-gradient-to-r from-red-500 to-red-600
+                        {% elif student.risk_level == 'Medium' %} bg-gradient-to-r from-yellow-400 to-yellow-500
+                        {% else %} bg-gradient-to-r from-green-500 to-green-600 {% endif %}"
+                        style="width: {{ (student.risk_score * 100)|round }}%">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- What This Means -->
+        <div class="glass rounded-xl p-4 sm:p-6 mb-6">
+            <h3 class="text-lg font-bold text-gray-900 mb-3">📊 What This Means</h3>
+            <p class="text-gray-700 text-sm sm:text-base">
+                {% if student.risk_level == 'Low' %}
+                Great news! You're on a strong academic path. Keep up the excellent work with your studies and
+                attendance.
+                Continue building on your success!
+                {% elif student.risk_level == 'Medium' %}
+                Your academic standing shows some areas that could use attention. With focused effort and support,
+                you can improve your outcomes significantly.
+                {% else %}
+                We've identified that you might benefit from additional academic support. Don't worry - recognizing
+                this early means we can help you get back on track. You're not alone in this journey!
+                {% endif %}
+            </p>
+        </div>
+
+        <!-- Your Stats Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
+            <div class="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-4 text-center">
+                <div class="text-2xl sm:text-3xl font-bold text-purple-600">{{ student.gpa }}</div>
+                <div class="text-xs sm:text-sm text-gray-600 mt-1">GPA / 10</div>
+            </div>
+            <div class="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-4 text-center">
+                <div class="text-2xl sm:text-3xl font-bold text-blue-600">{{ student.attendance }}%</div>
+                <div class="text-xs sm:text-sm text-gray-600 mt-1">Attendance</div>
+            </div>
+            <div class="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-4 text-center">
+                <div class="text-2xl sm:text-3xl font-bold text-green-600">{{ student.study_hours }}</div>
+                <div class="text-xs sm:text-sm text-gray-600 mt-1">Study Hrs</div>
+            </div>
+            <div class="bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl p-4 text-center">
+                <div class="text-xs sm:text-sm font-bold text-orange-600 leading-tight mt-2">
+                    {% if student.parents_education == 0 %} Primary
+                    {% elif student.parents_education == 1 %} High School
+                    {% elif student.parents_education == 2 %} Bachelor's
+                    {% else %} Master's+ {% endif %}
+                </div>
+                <div class="text-xs sm:text-sm text-gray-600 mt-1">Parent Ed</div>
+            </div>
+        </div>
+
+        <!-- Recommendations -->
+        <div class="bg-gradient-to-r from-indigo-50 to-purple-50 rounded-xl p-4 sm:p-6">
+            <h3 class="text-lg font-bold text-indigo-900 mb-3">💡 Personalized Recommendations</h3>
+            <div class="space-y-2 text-sm sm:text-base text-indigo-800">
+                {% if student.gpa < 5 %} <div class="flex items-start">
+                    <span class="mr-2">📚</span>
+                    <p>Join a study group or request a tutor to boost your GPA</p>
+            </div>
+            {% endif %}
+            {% if student.attendance < 70 %} <div class="flex items-start">
+                <span class="mr-2">📅</span>
+                <p>Set attendance goals and create a consistent schedule</p>
+        </div>
+        {% endif %}
+        {% if student.study_hours < 5 %} <div class="flex items-start">
+            <span class="mr-2">⏰</span>
+            <p>Increase study time gradually - aim for at least 10 hours/week</p>
+    </div>
+    {% endif %}
+    {% if student.risk_level != 'Low' %}
+    <div class="flex items-start">
+        <span class="mr-2">🤝</span>
+        <p>Consider meeting with a counselor for personalized support</p>
+    </div>
+    {% else %}
+    <div class="flex items-start">
+        <span class="mr-2">🌟</span>
+        <p>Keep maintaining your excellent habits!</p>
+    </div>
+    {% endif %}
+</div>
+</div>
+</div>
+
+<!-- Action Buttons -->
+<div class="flex flex-col sm:flex-row gap-4 justify-center">
+    <a href="/"
+        class="px-6 sm:px-8 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl font-bold shadow-lg hover:shadow-2xl hover:-translate-y-1 transform transition text-center">
+        Back to Home
+    </a>
+    <a href="/dashboard"
+        class="px-6 sm:px-8 py-3 bg-white text-indigo-600 border-2 border-indigo-600 rounded-xl font-bold shadow-lg hover:shadow-2xl hover:-translate-y-1 transform transition text-center">
+        View All Students
+    </a>
+</div>
+
+<!-- Privacy Note -->
+<div class="mt-8 text-center text-xs sm:text-sm text-gray-500">
+    <p>🔒 Your data is stored securely and used only for academic support purposes</p>
+</div>
+</div>
+{% endblock %}
